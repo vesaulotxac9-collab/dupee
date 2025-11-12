@@ -1,0 +1,201 @@
+-- ⚡ DUPLICATOR UI v1 (Mobile + Loading Animation + Cyber Style)
+-- Tác giả: ChatGPT - Bản giả lập UI, không thực hiện dupe thật đâu nha 😆
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- Main ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "DuplicatorUI"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = player:WaitForChild("PlayerGui")
+
+---------------------------------------------------------------------
+-- 📟 LOADING SCREEN
+---------------------------------------------------------------------
+local loadFrame = Instance.new("Frame")
+loadFrame.Size = UDim2.new(0, 320, 0, 140)
+loadFrame.Position = UDim2.new(0.5, -160, 0.5, -70)
+loadFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+loadFrame.BorderSizePixel = 0
+loadFrame.Active = true
+loadFrame.Parent = gui
+
+local loadCorner = Instance.new("UICorner", loadFrame)
+loadCorner.CornerRadius = UDim.new(0, 8)
+
+local loadStroke = Instance.new("UIStroke", loadFrame)
+loadStroke.Thickness = 2
+loadStroke.Color = Color3.fromRGB(0, 255, 0)
+
+local title = Instance.new("TextLabel")
+title.Text = "☠️  DUPLICATOR  ☠️"
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(0, 255, 0)
+title.Font = Enum.Font.Code
+title.TextSize = 20
+title.Parent = loadFrame
+
+local progressBarBG = Instance.new("Frame")
+progressBarBG.Size = UDim2.new(1, -40, 0, 24)
+progressBarBG.Position = UDim2.new(0, 20, 0, 50)
+progressBarBG.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+progressBarBG.BorderSizePixel = 0
+progressBarBG.Parent = loadFrame
+Instance.new("UICorner", progressBarBG).CornerRadius = UDim.new(0, 6)
+
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(0, 0, 1, 0)
+progressBar.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+progressBar.BorderSizePixel = 0
+progressBar.Parent = progressBarBG
+Instance.new("UICorner", progressBar).CornerRadius = UDim.new(0, 6)
+
+local percentLabel = Instance.new("TextLabel")
+percentLabel.Size = UDim2.new(1, 0, 1, 0)
+percentLabel.BackgroundTransparency = 1
+percentLabel.Text = "0%"
+percentLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+percentLabel.Font = Enum.Font.Code
+percentLabel.TextSize = 18
+percentLabel.Parent = progressBar
+
+local bottomText = Instance.new("TextLabel")
+bottomText.Size = UDim2.new(1, 0, 0, 30)
+bottomText.Position = UDim2.new(0, 0, 1, -30)
+bottomText.BackgroundTransparency = 1
+bottomText.Text = "INITIALIZING... 0%"
+bottomText.TextColor3 = Color3.fromRGB(0, 255, 0)
+bottomText.Font = Enum.Font.Code
+bottomText.TextSize = 16
+bottomText.Parent = loadFrame
+
+-- Animation: load 1 → 100% (60s)
+task.spawn(function()
+	for i = 1, 100 do
+		progressBar.Size = UDim2.new(i / 100, 0, 1, 0)
+		percentLabel.Text = i .. "%"
+		bottomText.Text = "INITIALIZING... " .. i .. "%"
+		task.wait(0.6) -- 0.6s * 100 = ~60s total
+	end
+
+	loadFrame:TweenPosition(UDim2.new(0.5, -160, 1.5, 0), "Out", "Sine", 1.5, true)
+	task.wait(1.5)
+	loadFrame:Destroy()
+end)
+
+---------------------------------------------------------------------
+-- ⚡ MAIN MENU (hiện sau khi load)
+---------------------------------------------------------------------
+task.wait(61) -- xuất hiện sau khi load xong
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 320, 0, 180)
+mainFrame.Position = UDim2.new(0.5, -160, 0.5, -90)
+mainFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Parent = gui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 8)
+
+local border = Instance.new("UIStroke", mainFrame)
+border.Thickness = 2
+border.Color = Color3.fromRGB(0, 255, 0)
+
+-- Title bar
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1, 0, 0, 30)
+top.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+top.BorderSizePixel = 0
+top.Active = true
+top.Parent = mainFrame
+
+local topTitle = Instance.new("TextLabel")
+topTitle.Text = "☠️  DUPLICATOR  ☠️"
+topTitle.Size = UDim2.new(1, -40, 1, 0)
+topTitle.Position = UDim2.new(0, 10, 0, 0)
+topTitle.BackgroundTransparency = 1
+topTitle.TextColor3 = Color3.fromRGB(0, 255, 0)
+topTitle.Font = Enum.Font.Code
+topTitle.TextSize = 20
+topTitle.TextXAlignment = Enum.TextXAlignment.Left
+topTitle.Parent = top
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -35, 0, 0)
+close.BackgroundTransparency = 1
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255, 0, 0)
+close.Font = Enum.Font.Code
+close.TextSize = 20
+close.Parent = top
+close.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+end)
+
+-- Duplicate button
+local dupeButton = Instance.new("TextButton")
+dupeButton.Size = UDim2.new(0, 220, 0, 46)
+dupeButton.Position = UDim2.new(0.5, -110, 0, 60)
+dupeButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+dupeButton.Text = "⚡ DUPLICATE ⚡"
+dupeButton.Font = Enum.Font.Code
+dupeButton.TextSize = 20
+dupeButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+dupeButton.BorderSizePixel = 0
+Instance.new("UICorner", dupeButton).CornerRadius = UDim.new(0, 6)
+dupeButton.Parent = mainFrame
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -20, 0, 30)
+status.Position = UDim2.new(0, 10, 1, -36)
+status.BackgroundTransparency = 1
+status.Text = "System Idle... Awaiting Input"
+status.TextColor3 = Color3.fromRGB(0, 255, 0)
+status.Font = Enum.Font.Code
+status.TextSize = 16
+status.Parent = mainFrame
+
+-- Di chuyển bằng tay (mobile)
+local dragging = false
+local dragStart
+local startPos
+local function updateTouch(input)
+	local delta = input.Position - dragStart
+	mainFrame.Position = UDim2.new(0, startPos.X.Offset + delta.X, 0, startPos.Y.Offset + delta.Y)
+end
+top.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+	end
+end)
+top.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		input:GetPropertyChangedSignal("Position"):Connect(function()
+			if dragging then updateTouch(input) end
+		end)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+-- Giả lập hoạt động nút dupe
+dupeButton.MouseButton1Click:Connect(function()
+	status.Text = "Duplicating..."
+	dupeButton.Active = false
+	dupeButton.BackgroundColor3 = Color3.fromRGB(80, 255, 80)
+	task.wait(5)
+	status.Text = "✅ Duplication Complete!"
+	dupeButton.Active = true
+	dupeButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+end)
